@@ -215,6 +215,23 @@
             margin-bottom: 15px;
             line-height: 1.5;
         }
+        /* Kursor berkedip saat animasi mengetik */
+#typing-desc {
+    min-height: 68px; /* Menjaga tombol di bawahnya tidak naik-turun saat teks diketik */
+}
+
+#typing-desc::after {
+    content: "|";
+    color: var(--accent-cyan);
+    font-weight: 700;
+    margin-left: 2px;
+    animation: blinkCursor 0.75s infinite;
+}
+
+@keyframes blinkCursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
 
         .education {
             display: inline-flex;
@@ -746,10 +763,10 @@
                 <div class="badge">
                     <i class="fa-solid fa-graduation-cap"></i> Mahasiswa PTIK
                 </div>
+                
                 <h1>Kreativitas & Koding <br><span class="gradient-text">Tanpa Batas.</span></h1>
-                <p class="role">Web Developer & Graphic Designer</p>
-                <p class="desc">
-Halo! Saya Rahmad Syah Siregar, <strong>Web Developer & Graphic Designer</strong> berbasis di <strong>Bukittinggi.</strong> Saya siap membantu menciptakan web undangan digital interaktif serta desain grafis yang <strong>modern, elegan, dan fungsional.</strong> </p>
+            <p class="role">Web Developer & Graphic Designer</p>
+            <p class="desc" id="typing-desc"></p>
                 <div class="education">
                     <i class="fa-solid fa-university"></i> Pendidikan Teknik Informatika & Komputer (PTIK)
                 </div>
@@ -1174,6 +1191,65 @@ function tutupDemoFull() {
                 tutupMenu();
             }
         });
+        // ==========================================
+// ANIMASI MENGETIK DESKRIPSI HERO (AUTO LOOP)
+// ==========================================
+const kecepatanKetik = 90; // Kecepatan ketik per huruf (milidetik)
+const jedaUlang = 5000;    // Jeda diam setelah selesai mengetik sebelum diulang (4000 = 4 detik)
+
+const segmenTeks = [
+    { teks: "Halo! Saya Rahmad Syah Siregar, ", tebal: false },
+    { teks: "Web Developer & Graphic Designer", tebal: true },
+    { teks: " berbasis di ", tebal: false },
+    { teks: "Bukittinggi.", tebal: true },
+    { teks: " Saya siap membantu menciptakan web undangan digital interaktif serta desain grafis yang ", tebal: false },
+    { teks: "modern, elegan, dan fungsional.", tebal: true }
+];
+
+function jalankanAnimasiKetik() {
+    const target = document.getElementById("typing-desc");
+    if (!target) return;
+
+    target.innerHTML = ""; // Bersihkan teks lama sebelum mulai mengetik ulang
+    let indeksSegmen = 0;
+    let indeksHuruf = 0;
+    let elemenAktif = null;
+
+    function ketikPerHuruf() {
+        // Jika seluruh kalimat sudah selesai diketik, tunggu sesuai 'jedaUlang' lalu ulangi
+        if (indeksSegmen >= segmenTeks.length) {
+            setTimeout(jalankanAnimasiKetik, jedaUlang);
+            return;
+        }
+
+        const segmen = segmenTeks[indeksSegmen];
+
+        if (indeksHuruf === 0) {
+            if (segmen.tebal) {
+                elemenAktif = document.createElement("strong");
+                target.appendChild(elemenAktif);
+            } else {
+                elemenAktif = target;
+            }
+        }
+
+        elemenAktif.append(segmen.teks.charAt(indeksHuruf));
+        indeksHuruf++;
+
+        if (indeksHuruf < segmen.teks.length) {
+            setTimeout(ketikPerHuruf, kecepatanKetik);
+        } else {
+            indeksSegmen++;
+            indeksHuruf = 0;
+            setTimeout(ketikPerHuruf, kecepatanKetik);
+        }
+    }
+
+    ketikPerHuruf();
+}
+
+// Mulai pertama kali setelah jeda 400ms saat web dibuka
+setTimeout(jalankanAnimasiKetik, 600);
 </script>
 </body>
 </html>
