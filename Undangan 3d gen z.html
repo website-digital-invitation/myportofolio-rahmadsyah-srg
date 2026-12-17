@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Walimatul 'Ursy 3D Royal Garden - Nabila & Rayhan</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Three.js WebGL 3D Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* =====================================================================
+           1. THEME VARIABLES (BOLD, CLEAR, HIGH-CONTRAST ROYAL SAGE)
+           ===================================================================== */
+        :root {
+            --sage: #274A3B;
+            --sage-light: #6E9A84;
+            --sage-dark: #0B1D16;
+            --gold: #C89B3C;
+            --gold-bright: #F6DFA1;
+            --gold-dark: #6B480C;
+            --blush: #F6C8D0;
+            --sky-top: #B4DCEA;
+            --sky-mid: #E6F4F0;
+            --sky-bot: #C5DFD3;
+            --text-dark: #0B1D16;
+            --text-body: #112920;
+            --text-muted: #314B40;
+            --border-gold: rgba(200, 155, 60, 0.65);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+            color: var(--text-dark);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.58;
+        }
+
+        body.locked {
+            overflow: hidden !important;
+            height: 100vh !important;
+        }
+
+        /* =====================================================================
+           2. KANVAS 3D WEBGL & TRACK SCROLL PANJANG & LEGA (4400vh)
+           ===================================================================== */
+        #webgl-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            background: radial-gradient(circle at 50% 25%, #FFFFFF 0%, #D9ECE7 48%, #BBD6CE 100%);
+        }
+
+        .scroll-track {
+            position: relative;
+            width: 100%;
+            height: 4400vh;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* =====================================================================
+           3. LAYER TEKS MELAYANG MURNI (TEBAL, JELAS, ENAK DIBACA)
+           ===================================================================== */
+        #floating-3d-layer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 20;
+            pointer-events: none;
+            perspective: 1200px;
+            overflow: hidden;
+        }
+
+        .float-3d-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transform-origin: center center;
+            will-change: transform, opacity, filter;
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            width: 92vw;
+            max-width: 650px;
+            padding: 16px 20px;
+            background: radial-gradient(ellipse at center, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0.0) 74%);
+            border: none !important;
+            box-shadow: none !important;
+            text-shadow:
+                0 1px 4px rgba(255, 255, 255, 1),
+                0 0 18px rgba(255, 255, 255, 0.98),
+                0 0 38px rgba(255, 255, 255, 0.95),
+                0 2px 8px rgba(11, 29, 22, 0.25);
+        }
+
+        .float-3d-item.is-visible {
+            pointer-events: auto;
+        }
+
+        /* ANIMASI HALUS PER BAGIAN (STAGGERED RISE UP) */
+        .float-3d-item .stagger {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .float-3d-item.is-active .stagger {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .float-3d-item.is-active .stagger:nth-child(2) { transition-delay: 0.12s; }
+        .float-3d-item.is-active .stagger:nth-child(3) { transition-delay: 0.24s; }
+        .float-3d-item.is-active .stagger:nth-child(4) { transition-delay: 0.36s; }
+        .float-3d-item.is-active .stagger:nth-child(5) { transition-delay: 0.48s; }
+
+        .eyebrow {
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 4.5px;
+            text-transform: uppercase;
+            color: var(--gold-dark);
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .hero-script {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(3.3rem, 10vw, 5.5rem);
+            color: var(--sage-dark);
+            line-height: 1.06;
+            margin: 2px 0;
+            filter: drop-shadow(0 4px 16px rgba(255, 255, 255, 1));
+        }
+
+        .serif-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.3rem, 6.8vw, 3.1rem);
+            font-weight: 700;
+            color: var(--sage-dark);
+            line-height: 1.12;
+            margin-bottom: 8px;
+        }
+
+        .hero-date {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.25rem, 3.8vw, 1.7rem);
+            font-weight: 700;
+            letter-spacing: 5px;
+            color: var(--gold-dark);
+            margin-top: 6px;
+        }
+
+        .arabic-float {
+            font-family: 'Amiri', serif;
+            font-size: clamp(1.65rem, 5.2vw, 2.4rem);
+            font-weight: 700;
+            color: var(--sage-dark);
+            line-height: 1.85;
+            margin-bottom: 10px;
+        }
+
+        .lead-float {
+            font-size: clamp(0.96rem, 2.9vw, 1.12rem);
+            font-weight: 700;
+            color: var(--text-body);
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.62;
+        }
+
+        /* COUNTDOWN MELAYANG TANPA KOTAK */
+        .float-countdown {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .fc-item {
+            min-width: 62px;
+            text-align: center;
+            padding: 4px 6px;
+            border-bottom: 3px solid var(--gold);
+        }
+        .fc-item span {
+            display: block;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--sage-dark);
+            line-height: 1;
+        }
+        .fc-item small {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--gold-dark);
+        }
+
+        /* =====================================================================
+           4. PERKENALAN PENGANTIN: GAMBAR DI BELAKANG TEKS!
+           (Ganti src="data:image/..." dengan URL/file foto pengantin aslimu nanti)
+           ===================================================================== */
+        .couple-bg-stage {
+            position: relative;
+            min-height: 310px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: cartoonBob 4.2s ease-in-out infinite;
+        }
+        .couple-bg-img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: clamp(240px, 62vw, 320px);
+            height: auto;
+            z-index: 1;
+            opacity: 0.88;
+            filter: drop-shadow(0 18px 28px rgba(11, 29, 22, 0.28));
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .couple-fg-text {
+            position: relative;
+            z-index: 2;
+            padding: 14px 18px;
+            background: radial-gradient(ellipse at center, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.0) 80%);
+        }
+        .couple-fg-text h3 {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.5rem, 7.2vw, 3.3rem);
+            color: var(--sage-dark);
+            line-height: 1.05;
+            margin: 4px 0;
+        }
+        .couple-fg-text p {
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: var(--sage-dark);
+            max-width: 340px;
+            margin: 0 auto;
+        }
+
+        @keyframes cartoonBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-11px); }
+        }
+
+        /* TANDA KASIH MELAYANG */
+        .gift-row {
+            margin: 16px 0;
+            padding-bottom: 14px;
+            border-bottom: 2px dashed rgba(107, 72, 12, 0.45);
+        }
+        .gift-row:last-child { border-bottom: none; }
+        .gift-bank {
+            font-size: 0.84rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold-dark);
+        }
+        .gift-no {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 6.6vw, 2.6rem);
+            font-weight: 700;
+            color: var(--sage-dark);
+            letter-spacing: 2px;
+            margin: 2px 0;
+        }
+
+        /* BUKU TAMU MELAYANG */
+        .guestbook-float-form {
+            width: 100%;
+            max-width: 440px;
+            margin: 10px auto 0;
+            text-align: left;
+        }
+        .float-input {
+            width: 100%;
+            padding: 11px 14px;
+            margin-bottom: 9px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(255, 255, 255, 0.98);
+            border-bottom: 2.5px solid var(--gold);
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(8px);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--sage-dark);
+            outline: none;
+        }
+        .float-input::placeholder { color: #3D5A4D; font-weight: 600; }
+        .float-wishes {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 10px;
+            text-align: left;
+            padding-right: 4px;
+        }
+        .wish-float-item {
+            padding: 8px 12px;
+            margin-bottom: 7px;
+            border-left: 4px solid var(--gold);
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(6px);
+            border-radius: 0 12px 12px 0;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--sage-dark);
+            text-shadow: none;
+        }
+        .badge { font-size: 0.63rem; padding: 2px 8px; border-radius: 20px; font-weight: 800; }
+        .b-hadir { background: #DCFCE7; color: #14532D; }
+        .b-tidak { background: #FEE2E2; color: #7F1D1D; }
+        .b-ragu { background: #FEF3C7; color: #78350F; }
+
+        /* BUTTONS */
+        .btn-main {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+            color: #FFF;
+            border: 1.5px solid rgba(246, 223, 161, 0.6);
+            padding: 11px 26px;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 10px 24px rgba(11, 29, 22, 0.3);
+            transition: transform 0.2s ease;
+            text-shadow: none;
+        }
+        .btn-main:hover { transform: translateY(-2px); }
+        .btn-wa { background: linear-gradient(135deg, #22C55E, #15803D); }
+        .btn-sm { padding: 7px 18px; font-size: 0.78rem; margin-top: 6px; }
+
+        /* FOOTER PENGEMBANG */
+        .creator-footer {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 2px dashed rgba(107, 72, 12, 0.5);
+            font-family: 'Plus Jakarta Sans', Arial, sans-serif !important;
+            text-transform: none !important;
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.85;
+            color: var(--sage-dark);
+        }
+        .creator-footer a { color: var(--sage-dark); text-decoration: none; font-weight: 800; }
+
+        /* COVER PEMBUKA */
+        .cover-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.95), rgba(197,223,211,0.98));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            text-align: center;
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.9s ease;
+        }
+        .cover-screen.opened {
+            transform: scale(1.38);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .guest-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--sage-dark);
+            border-bottom: 2.5px solid var(--gold);
+            display: inline-block;
+            padding: 0 22px 4px;
+            margin: 6px 0 24px;
+        }
+
+        /* PROGRESS & NAVIGASI BAWAH */
+        .progress-top { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: rgba(11,29,22,0.14); z-index: 9995; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--sage), var(--gold)); }
+
+        .scroll-hint {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid var(--border-gold);
+            padding: 7px 18px;
+            border-radius: 50px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--sage-dark);
+            z-index: 9000;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.4s ease;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 94%;
+            max-width: 580px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1.5px solid var(--border-gold);
+            border-radius: 50px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 9998;
+            box-shadow: 0 12px 30px rgba(11, 29, 22, 0.25);
+            backdrop-filter: blur(12px);
+        }
+        .nav-btn { background: transparent; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 0.65rem; font-weight: 800; cursor: pointer; padding: 4px 8px; }
+        .nav-btn i { font-size: 1.05rem; margin-bottom: 3px; color: var(--sage); }
+        .nav-btn.active, .nav-btn:hover { color: var(--gold-dark); }
+        .nav-btn.active i { color: var(--gold); }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .spin-music { animation: spin 4s linear infinite; }
+    </style>
+</head>
+<body class="locked">
+
+    <audio id="bgMusic" loop>
+        <source src="Ala jabili sa'adati.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="progress-top"><div class="progress-fill" id="progressBar"></div></div>
+
+    <!-- KANVAS 3D WEBGL -->
+    <div id="webgl-container"></div>
+
+    <!-- LAYER TEKS & GAMBAR MELAYANG -->
+    <div id="floating-3d-layer">
+
+        <!-- STEP 0: HERO -->
+        <div id="float-0" class="float-3d-item">
+            <div class="eyebrow stagger">The Wedding Of</div>
+            <h1 class="hero-script stagger">Nabila &amp; Rayhan</h1>
+            <div class="hero-date stagger">24 . 10 . 2027</div>
+            <div class="float-countdown stagger">
+                <div class="fc-item"><span id="cd-days">00</span><small>Hari</small></div>
+                <div class="fc-item"><span id="cd-hours">00</span><small>Jam</small></div>
+                <div class="fc-item"><span id="cd-minutes">00</span><small>Menit</small></div>
+                <div class="fc-item"><span id="cd-seconds">00</span><small>Detik</small></div>
+            </div>
+        </div>
+
+        <!-- STEP 1: SALAM PEMBUKA -->
+        <div id="float-1" class="float-3d-item">
+            <div class="arabic-float stagger">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
+            <p class="lead-float stagger">
+                Assalamu'alaikum Warahmatullahi Wabarakatuh.<br>
+                Dengan memohon rahmat dan ridho Allah SWT, InsyaAllah kami akan menyelenggarakan pernikahan kami.
+            </p>
+        </div>
+
+        <!-- STEP 2: PENGANTIN WANITA (GAMBAR DI BELAKANG TEKS) -->
+        <div id="float-2" class="float-3d-item">
+            <div class="couple-bg-stage">
+                <img class="couple-bg-img"
+                     src="snapedit_1797521941444.png"
+                     alt="Foto Pengantin Wanita">
+                <div class="couple-fg-text">
+                    <div class="eyebrow stagger">Mempelai Wanita</div>
+                    <h3 class="stagger">Nabila Azzahra, S.Ds.</h3>
+                    <p class="stagger">Putri pertama<br>Bpk. H. Hendra Gunawan &amp; Ibu Hj. Siti Rahmah</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: PENGANTIN PRIA (GAMBAR DI BELAKANG TEKS) -->
+        <div id="float-3" class="float-3d-item">
+            <div class="couple-bg-stage">
+                <img class="couple-bg-img"
+                     src="snapedit_1797521941444 - Salin.png"
+                     alt="Foto Pengantin Pria">
+                <div class="couple-fg-text">
+                    <div class="eyebrow stagger">Mempelai Pria</div>
+                    <h3 class="stagger">Muhammad Rayhan, S.T.</h3>
+                    <p class="stagger">Putra kedua<br>Bpk. Drs. H. Irwan Syahputra &amp; Ibu Hj. Dewi Kartika</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 4: AYAT QS. AR-RUM: 21 -->
+        <div id="float-4" class="float-3d-item">
+            <div class="eyebrow stagger">QS. Ar-Rum: 21</div>
+            <div class="arabic-float stagger">
+                وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً
+            </div>
+            <p class="lead-float stagger" style="font-style:italic;">
+                "Dia menciptakan pasangan untukmu dari jenismu sendiri, agar kamu merasa tenteram kepadanya..."
+            </p>
+        </div>
+
+        <!-- STEP 5: SAVE THE DATE (TERPISAH) -->
+        <div id="float-5" class="float-3d-item">
+            <div class="eyebrow stagger">Rangkaian Acara</div>
+            <h2 class="hero-script stagger" style="font-size:clamp(2.8rem, 8.8vw, 4.4rem);">Save The Date</h2>
+            <div class="hero-date stagger">Sabtu, 24 Oktober 2027</div>
+            <p class="lead-float stagger" style="margin-top:8px;">08.30 WIB s/d Selesai</p>
+        </div>
+
+        <!-- STEP 6: AKAD NIKAH (TERPISAH) -->
+        <div id="float-6" class="float-3d-item">
+            <div class="eyebrow stagger">Bagian Pertama</div>
+            <h2 class="serif-title stagger">Akad Nikah</h2>
+            <div class="hero-date stagger" style="font-size:1.3rem;">08.30 - 10.00 WIB</div>
+            <p class="lead-float stagger" style="margin-top:8px;">
+                Masjid Agung Tangah Sawah<br>Bukittinggi, Sumatera Barat
+            </p>
+        </div>
+
+        <!-- STEP 7: RESEPSI (TERPISAH) -->
+        <div id="float-7" class="float-3d-item">
+            <div class="eyebrow stagger">Bagian Kedua</div>
+            <h2 class="serif-title stagger">Resepsi</h2>
+            <div class="hero-date stagger" style="font-size:1.3rem;">10.30 - 16.00 WIB</div>
+            <p class="lead-float stagger" style="margin-top:8px;">
+                Grand Ballroom Hotel Novotel<br>Kota Bukittinggi
+            </p>
+        </div>
+
+        <!-- STEP 8: RAMAH TAMAH / MAKAN BERSAMA (TERPISAH) -->
+        <div id="float-8" class="float-3d-item">
+            <div class="eyebrow stagger">Bagian Ketiga</div>
+            <h2 class="serif-title stagger">Ramah Tamah</h2>
+            <div class="hero-date stagger" style="font-size:1.3rem;">12.00 - 14.00 WIB</div>
+            <p class="lead-float stagger" style="margin-top:8px;">
+                Sesi Makan Bersama &amp; Foto Keluarga<br>Garden Terrace Hall
+            </p>
+        </div>
+
+        <!-- STEP 9: LOKASI (TEKS + TOMBOL MAPS) -->
+        <div id="float-9" class="float-3d-item">
+            <div class="eyebrow stagger">Petunjuk Arah</div>
+            <h2 class="serif-title stagger">Lokasi Acara</h2>
+            <p class="lead-float stagger" style="margin-bottom:18px;">
+                <strong>Hotel Novotel Bukittinggi</strong><br>
+                Jl. Laras Datuk Bandaro, Benteng Pasar Atas,<br>
+                Kota Bukittinggi, Sumatera Barat
+            </p>
+            <div class="stagger">
+                <a href="https://maps.google.com/?q=Novotel+Bukittinggi" target="_blank" class="btn-main">
+                    <i class="fas fa-map-marked-alt"></i> Buka Google Maps
+                </a>
+            </div>
+        </div>
+
+        <!-- STEP 10: TANDA KASIH -->
+        <div id="float-10" class="float-3d-item">
+            <div class="eyebrow stagger">Tanda Kasih</div>
+            <h2 class="serif-title stagger">Amplop Digital</h2>
+            <div class="gift-row stagger">
+                <div class="gift-bank">Bank Syariah Indonesia (BSI)</div>
+                <div class="gift-no" id="rek1">7123456789</div>
+                <p class="lead-float">A/N Nabila Azzahra</p>
+                <button class="btn-main btn-sm" onclick="copyRek('rek1')"><i class="far fa-copy"></i> Salin Rekening</button>
+            </div>
+            <div class="gift-row stagger">
+                <div class="gift-bank">Bank Central Asia (BCA)</div>
+                <div class="gift-no" id="rek2">8210945678</div>
+                <p class="lead-float">A/N Muhammad Rayhan</p>
+                <button class="btn-main btn-sm" onclick="copyRek('rek2')"><i class="far fa-copy"></i> Salin Rekening</button>
+            </div>
+        </div>
+
+        <!-- STEP 11: BUKU TAMU -->
+        <div id="float-11" class="float-3d-item">
+            <div class="eyebrow stagger">Konfirmasi &amp; Doa</div>
+            <h2 class="serif-title stagger" style="margin-bottom:6px;">Buku Tamu</h2>
+            <div class="stagger" style="margin-bottom:8px;">
+                <a id="waConfirmBtn" href="#" target="_blank" class="btn-main btn-wa btn-sm">
+                    <i class="fab fa-whatsapp"></i> Konfirmasi WhatsApp
+                </a>
+            </div>
+            <form class="guestbook-float-form stagger" onsubmit="submitRsvp(event)">
+                <input type="text" id="inputNama" class="float-input" placeholder="Nama Lengkap" required>
+                <select id="inputKehadiran" class="float-input" required>
+                    <option value="">-- Pilih Kehadiran --</option>
+                    <option value="Hadir">Hadir</option>
+                    <option value="Maaf tidak bisa hadir">Maaf tidak bisa hadir</option>
+                    <option value="Masih ragu">Masih ragu</option>
+                </select>
+                <textarea id="inputUcapan" rows="2" class="float-input" placeholder="Tuliskan doa restu..." required></textarea>
+                <button type="submit" id="btnSubmit" class="btn-main" style="width:100%;">Kirim Ucapan</button>
+            </form>
+            <div id="wishesList" class="float-wishes stagger"></div>
+        </div>
+
+        <!-- STEP 12: TERIMA KASIH & DEVELOPER -->
+        <div id="float-12" class="float-3d-item">
+            <p class="lead-float stagger">
+                Kehadiran dan doa restu Anda adalah kehormatan terbesar bagi kami.
+            </p>
+            <h2 class="hero-script stagger" style="font-size:clamp(2.9rem, 8.8vw, 4.4rem); margin:8px 0;">Terima Kasih</h2>
+            <p class="hero-date stagger" style="font-size:1.15rem;">Nabila &amp; Rayhan</p>
+            <div class="creator-footer stagger">
+                <p style="font-weight:800; letter-spacing:1.2px;">DEVELOPED BY [Rahmad syah Siregar]</p>
+                <p>WhatsApp: <a href="https://wa.me/6282162757915" target="_blank">0821-6275-7915</a></p>
+                <p>Email: <a href="mailto:rahmatsyahsiregar80@gmail.com">rahmatsyahsiregar80@gmail.com</a></p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- COVER PEMBUKA -->
+    <div id="coverScreen" class="cover-screen">
+        <div>
+            <p class="eyebrow">Walimatul 'Ursy • Royal 3D Experience</p>
+            <h1 class="hero-script">Nabila &amp; Rayhan</h1>
+            <p class="hero-date" style="font-size:1rem;">24 . 10 . 2027</p>
+            <p style="font-size:0.86rem; font-weight:700; color:var(--text-muted); margin-top:16px;">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+            <div id="guestNameDisplay" class="guest-name">Tamu Undangan</div><br>
+            <button id="btnOpen" class="btn-main"><i class="fas fa-door-open"></i> Buka Undangan 3D</button>
+        </div>
+    </div>
+
+    <div class="scroll-track"></div>
+    <div class="scroll-hint" id="scrollHint"><i class="fas fa-arrow-down fa-bounce"></i> Scroll perlahan untuk membuka gerbang kerajaan 3D</div>
+
+    <!-- 6 TOMBOL NAVIGASI BAWAH -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="jumpToStep(0)"><i class="fas fa-home"></i><span>Beranda</span></button>
+        <button class="nav-btn" onclick="jumpToStep(5)"><i class="fas fa-calendar-check"></i><span>Acara</span></button>
+        <button class="nav-btn" onclick="jumpToStep(9)"><i class="fas fa-map-marked-alt"></i><span>Lokasi</span></button>
+        <button class="nav-btn" onclick="jumpToStep(10)"><i class="fas fa-gift"></i><span>Hadiah</span></button>
+        <button class="nav-btn" onclick="jumpToStep(11)"><i class="fas fa-users"></i><span>Tamu</span></button>
+        <button class="nav-btn" onclick="toggleMusic()"><i id="iconMusic" class="fas fa-compact-disc"></i><span>Musik</span></button>
+    </nav>
+
+    <script>
+        /* =====================================================================
+           1. NAMA TAMU OTOMATIS & MUSIK
+           ===================================================================== */
+        const params = new URLSearchParams(window.location.search);
+        const guest = params.get('to') || params.get('nama') || "Bapak/Ibu/Saudara/i";
+        document.getElementById('guestNameDisplay').innerText = guest;
+        if (params.get('to') || params.get('nama')) document.getElementById('inputNama').value = guest;
+        document.getElementById('waConfirmBtn').href =
+            `https://wa.me/6282162757915?text=${encodeURIComponent("Assalamu'alaikum, saya *" + guest + "* mengonfirmasi kehadiran di pernikahan Nabila & Rayhan.")}`;
+
+        const bgMusic = document.getElementById('bgMusic');
+        const iconMusic = document.getElementById('iconMusic');
+        let isMusicPlaying = false;
+
+        document.getElementById('btnOpen').addEventListener('click', () => {
+            document.getElementById('coverScreen').classList.add('opened');
+            document.body.classList.remove('locked');
+            bgMusic.play().then(() => { isMusicPlaying = true; iconMusic.classList.add('spin-music'); }).catch(()=>{});
+        });
+
+        function toggleMusic() {
+            if (isMusicPlaying) { bgMusic.pause(); isMusicPlaying = false; iconMusic.classList.remove('spin-music'); }
+            else { bgMusic.play().then(() => { isMusicPlaying = true; iconMusic.classList.add('spin-music'); }).catch(()=>{}); }
+        }
+
+        /* =====================================================================
+           2. DUNIA 3D KERAJAAN (GERBANG PROPORSIONAL, BENTUK DAUN & BUNGA ASLI)
+           ===================================================================== */
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0xDFF0EB, 0.0085);
+
+        const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 340);
+        camera.position.set(0, 4.4, 52);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        container.appendChild(renderer.domElement);
+
+        scene.add(new THREE.HemisphereLight(0xFFFFFF, 0x7BA693, 1.2));
+        const dirLight = new THREE.DirectionalLight(0xFFF6DF, 1.25);
+        dirLight.position.set(22, 36, 28);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        const ground = new THREE.Mesh(
+            new THREE.PlaneGeometry(320, 320),
+            new THREE.MeshStandardMaterial({ color: 0x7CA692, roughness: 0.92 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        scene.add(ground);
+
+        const carpet = new THREE.Mesh(
+            new THREE.PlaneGeometry(6.0, 180),
+            new THREE.MeshStandardMaterial({ color: 0xFCFBF7, roughness: 0.5 })
+        );
+        carpet.rotation.x = -Math.PI / 2;
+        carpet.position.set(0, 0.03, -24);
+        scene.add(carpet);
+
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xC89B3C, metalness: 0.72, roughness: 0.22 });
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 });
+        const creamMat = new THREE.MeshStandardMaterial({ color: 0xF6EFE2, roughness: 0.48 });
+        const ivoryPanelMat = new THREE.MeshStandardMaterial({ color: 0xEFE5D1, roughness: 0.55 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x45755F, roughness: 0.78 });
+        const leafLightMat = new THREE.MeshStandardMaterial({ color: 0x6AA388, roughness: 0.78 });
+        const blushMat = new THREE.MeshStandardMaterial({ color: 0xF6C8D0, roughness: 0.55 });
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6E5038, roughness: 0.9 });
+        const glowMat = new THREE.MeshBasicMaterial({ color: 0xFFF3C4 });
+        const cloudMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.88, roughness: 1 });
+
+        [-3.05, 3.05].forEach(x => {
+            const strip = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 180), goldMat);
+            strip.position.set(x, 0.03, -24);
+            scene.add(strip);
+        });
+
+        function createLushTree(x, z, scale = 1) {
+            const g = new THREE.Group();
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24 * scale, 0.38 * scale, 3.6 * scale, 10), trunkMat);
+            trunk.position.y = 1.8 * scale;
+            g.add(trunk);
+            [[0,4.1,0,1.9,leafMat],[-1.2,3.5,0.6,1.4,leafLightMat],[1.2,3.5,-0.5,1.45,leafMat],[0.2,5.2,0.2,1.35,leafLightMat],[-0.6,4.8,-0.7,1.2,leafMat],[0.8,4.6,0.7,1.25,leafLightMat]].forEach(f => {
+                const m = new THREE.Mesh(new THREE.IcosahedronGeometry(f[3] * scale, 1), f[4]);
+                m.position.set(f[0] * scale, f[1] * scale, f[2] * scale);
+                g.add(m);
+            });
+            for (let k = 0; k < 10; k++) {
+                const b = new THREE.Mesh(new THREE.SphereGeometry(0.26 * scale, 8, 8), k % 2 === 0 ? whiteMat : blushMat);
+                b.position.set((Math.random()-0.5)*3.3*scale, (3.4+Math.random()*2.2)*scale, (Math.random()-0.5)*2.7*scale);
+                g.add(b);
+            }
+            g.position.set(x, 0, z);
+            return g;
+        }
+
+        // =====================================================================
+        // GERBANG KERAJAAN LEBIH RENDAH & TERLIHAT UTUH BAGIAN ATASNYA (Z = 34)
+        // =====================================================================
+        const gateArchStatic = new THREE.Group();
+        const gateZ = 34;
+        const gateHalfW = 4.6;
+        const pillarH = 4.6;
+
+        [-gateHalfW, gateHalfW].forEach(x => {
+            const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.8, 1.7), whiteMat);
+            base.position.set(x, 0.4, gateZ);
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.62, pillarH, 16), whiteMat);
+            col.position.set(x, pillarH/2 + 0.4, gateZ);
+            const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.09, 10, 24), goldMat);
+            ring1.rotation.x = Math.PI / 2; ring1.position.set(x, 0.9, gateZ);
+            const ring2 = ring1.clone(); ring2.position.y = pillarH + 0.3;
+            const cap = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.46, 1.55), goldMat);
+            cap.position.set(x, pillarH + 0.65, gateZ);
+            const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 14), glowMat);
+            lantern.position.set(x, pillarH + 1.38, gateZ);
+            gateArchStatic.add(base, col, ring1, ring2, cap, lantern);
+        });
+
+        // Lengkung Mahkota Kerajaan Emas (Terlihat jelas utuh!)
+        const royalArch = new THREE.Mesh(new THREE.TorusGeometry(gateHalfW, 0.3, 16, 56, Math.PI), goldMat);
+        royalArch.position.set(0, pillarH + 0.4, gateZ);
+        const royalArchInner = new THREE.Mesh(new THREE.TorusGeometry(gateHalfW - 0.56, 0.12, 12, 48, Math.PI), whiteMat);
+        royalArchInner.position.set(0, pillarH + 0.4, gateZ);
+        gateArchStatic.add(royalArch, royalArchInner);
+
+        // Hiasan Mahkota Emas Puncak Gerbang
+        const crown = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 0), goldMat);
+        crown.position.set(0, pillarH + gateHalfW + 1.0, gateZ);
+        gateArchStatic.add(crown);
+
+        // Bunga & Daun Lebat di Lengkung Gerbang Kerajaan
+        for (let a = 0.06; a < Math.PI - 0.04; a += 0.16) {
+            const fx = Math.cos(a) * gateHalfW;
+            const fy = (pillarH + 0.4) + Math.sin(a) * gateHalfW;
+            const f1 = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 10), Math.floor(a * 10) % 2 === 0 ? whiteMat : blushMat);
+            f1.position.set(fx, fy, gateZ + 0.28);
+            const f2 = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), Math.floor(a * 10) % 2 === 0 ? leafLightMat : leafMat);
+            f2.position.set(fx * 0.94, fy + 0.18, gateZ + 0.4);
+            gateArchStatic.add(f1, f2);
+        }
+        gateArchStatic.add(createLushTree(-7.6, gateZ, 1.35));
+        gateArchStatic.add(createLushTree( 7.6, gateZ, 1.35));
+        scene.add(gateArchStatic);
+
+        // Daun Pintu Gerbang Kerajaan Kiri & Kanan
+        function createRoyalDoorLeaf(side) {
+            const g = new THREE.Group();
+            const door = new THREE.Mesh(new THREE.BoxGeometry(4.1, 4.9, 0.34), creamMat);
+            door.position.set(side * 2.05, 2.45, 0);
+            g.add(door);
+
+            const frameTop = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.2, 0.42), goldMat);
+            frameTop.position.set(side * 2.05, 4.82, 0);
+            const frameBot = frameTop.clone(); frameBot.position.y = 0.14;
+            const frameSide = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.9, 0.42), goldMat);
+            frameSide.position.set(side * 0.1, 2.45, 0);
+            g.add(frameTop, frameBot, frameSide);
+
+            [1.4, 3.5].forEach(py => {
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.45, 0.42), ivoryPanelMat);
+                panel.position.set(side * 2.1, py, 0);
+                const trim = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.65, 0.38), goldMat);
+                trim.position.set(side * 2.1, py, 0);
+                g.add(trim, panel);
+            });
+
+            const handle = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.06, 10, 24), goldMat);
+            handle.position.set(side * 0.62, 2.4, 0.25);
+            g.add(handle);
+
+            g.position.set(side * 0.05, 0, gateZ);
+            return g;
+        }
+        const leftGateGroup = createRoyalDoorLeaf(-1);
+        const rightGateGroup = createRoyalDoorLeaf(1);
+        scene.add(leftGateGroup, rightGateGroup);
+
+        // 5 Pagar Melengkung Bunga Sepanjang Lorong Panjang
+        function createCurvedGateArch(zPos, width = 5.0, height = 4.6, seed = 0) {
+            const g = new THREE.Group();
+            const pGeo = new THREE.CylinderGeometry(0.26, 0.36, height, 12);
+            const pL = new THREE.Mesh(pGeo, whiteMat); pL.position.set(-width, height/2, 0);
+            const pR = pL.clone(); pR.position.x = width;
+            g.add(pL, pR);
+
+            const arch = new THREE.Mesh(new THREE.TorusGeometry(width, 0.22, 14, 48, Math.PI), goldMat);
+            arch.position.y = height;
+            const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), glowMat);
+            lamp.position.set(0, height + width - 0.6, 0);
+            g.add(arch, lamp);
+
+            for (let a = 0.2; a < Math.PI - 0.1; a += 0.24) {
+                const fl = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), (Math.floor(a * 10) + seed) % 3 === 0 ? blushMat : whiteMat);
+                fl.position.set(Math.cos(a) * width, height + Math.sin(a) * width, (Math.random()-0.5)*0.28);
+                g.add(fl);
+            }
+            g.position.z = zPos;
+            return g;
+        }
+        [16, -4, -24, -44, -64].forEach((z, idx) => scene.add(createCurvedGateArch(z, 5.1, 4.6, idx)));
+
+        // Lampion Melayang & Awan Pastel
+        const lanterns = [];
+        for (let z = 30; z >= -74; z -= 9) {
+            [-6.6, 6.6].forEach(side => {
+                const g = new THREE.Group();
+                const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 12), glowMat);
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.14, 8), goldMat);
+                cap.position.y = 0.36;
+                g.add(bulb, cap);
+                g.position.set(side + (Math.random()-0.5)*2.8, 5.5 + Math.random()*4.5, z);
+                g.userData = { baseY: g.position.y, speed: 0.8 + Math.random(), phase: Math.random() * 6.28 };
+                scene.add(g);
+                lanterns.push(g);
+            });
+        }
+
+        const clouds = [];
+        function createCloud(x, y, z, s = 1) {
+            const g = new THREE.Group();
+            [[0,0,0,2.2],[-1.8,-0.3,0,1.6],[1.9,-0.2,0,1.7],[0.5,0.8,0.4,1.5]].forEach(c => {
+                const m = new THREE.Mesh(new THREE.SphereGeometry(c[3]*s, 14, 12), cloudMat);
+                m.position.set(c[0]*s, c[1]*s, c[2]*s);
+                g.add(m);
+            });
+            g.position.set(x, y, z);
+            scene.add(g);
+            clouds.push(g);
+        }
+        createCloud(-24, 24, -46, 1.5);
+        createCloud(18, 26, -72, 1.8);
+        createCloud(-10, 28, -90, 2.1);
+
+        // Pohon Rimbun & Tiang Lampu Kiri-Kanan
+        [24, 8, -8, -24, -40, -56, -72].forEach(z => {
+            [-7.8, 7.8].forEach(x => {
+                const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.2, 8), goldMat);
+                post.position.set(x, 1.6, z);
+                const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), glowMat);
+                bulb.position.set(x, 3.35, z);
+                scene.add(post, bulb);
+            });
+            scene.add(createLushTree(-13.2, z, 1.25));
+            scene.add(createLushTree(13.2, z, 1.25));
+        });
+
+        // Masjid 3D Megah di Ujung Lorong (Z = -88)
+        const mosqueGroup = new THREE.Group();
+        const mainHall = new THREE.Mesh(new THREE.BoxGeometry(28, 9.5, 14), whiteMat);
+        mainHall.position.set(0, 4.75, 0);
+        const doorFrame = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.36, 12, 32, Math.PI), goldMat);
+        doorFrame.position.set(0, 3.4, 7.1);
+        const doorGlow = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 6.0), glowMat);
+        doorGlow.position.set(0, 3.0, 7.05);
+        const mainDome = new THREE.Mesh(new THREE.SphereGeometry(6.0, 36, 24, 0, Math.PI*2, 0, Math.PI/2), whiteMat);
+        mainDome.position.set(0, 9.5, 0);
+        const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 3.0, 8), goldMat);
+        finial.position.set(0, 16.5, 0);
+        mosqueGroup.add(mainHall, doorFrame, doorGlow, mainDome, finial);
+        [-8.8, 8.8].forEach(x => {
+            const sideDome = new THREE.Mesh(new THREE.SphereGeometry(3.0, 24, 16, 0, Math.PI*2, 0, Math.PI/2), goldMat);
+            sideDome.position.set(x, 9.5, 0);
+            mosqueGroup.add(sideDome);
+        });
+        [-15.2, 15.2].forEach(x => {
+            const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.55, 22, 16), whiteMat);
+            tower.position.set(x, 11, 2);
+            const balcony = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 0.5, 16), goldMat);
+            balcony.position.set(x, 16.8, 2);
+            const roof = new THREE.Mesh(new THREE.ConeGeometry(1.7, 5.0, 16), goldMat);
+            roof.position.set(x, 24.4, 2);
+            mosqueGroup.add(tower, balcony, roof);
+        });
+        mosqueGroup.position.set(0, 0, -88);
+        scene.add(mosqueGroup);
+
+        // =====================================================================
+        // BURUNG MERPATI 3D MENGEPAK SAYAP
+        // =====================================================================
+        const birds = [];
+        const wingMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide, roughness: 0.4 });
+        function createBird(x, y, z, speed) {
+            const g = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.68, 8), wingMat);
+            body.rotation.x = Math.PI / 2;
+            const wingGeo = new THREE.PlaneGeometry(0.85, 0.34);
+            const leftWing = new THREE.Mesh(wingGeo, wingMat);
+            leftWing.position.set(-0.42, 0.05, 0);
+            const rightWing = new THREE.Mesh(wingGeo, wingMat);
+            rightWing.position.set(0.42, 0.05, 0);
+            g.add(body, leftWing, rightWing);
+            g.position.set(x, y, z);
+            g.userData = { leftWing, rightWing, speed, flapPhase: Math.random() * 6.28, baseY: y };
+            scene.add(g);
+            birds.push(g);
+        }
+        for (let i = 0; i < 14; i++) {
+            createBird((Math.random() - 0.5) * 48, 8 + Math.random() * 12, (Math.random() - 0.5) * 140 - 25, 0.05 + Math.random() * 0.05);
+        }
+
+        // =====================================================================
+        // DAUN & KELOPAK BUNGA BENTUK ASLI (ShapeGeometry - BUKAN KOTAK!)
+        // =====================================================================
+        const leafShape = new THREE.Shape();
+        leafShape.moveTo(0, -0.22);
+        leafShape.quadraticCurveTo(0.18, 0, 0, 0.28);
+        leafShape.quadraticCurveTo(-0.18, 0, 0, -0.22);
+        const leafGeo = new THREE.ShapeGeometry(leafShape);
+
+        const petals = [];
+        const petalColors = [0xF6C8D0, 0xFFFFFF, 0x7BA693, 0x5E8F79, 0xF6DFA1];
+        for (let i = 0; i < 130; i++) {
+            const pMat = new THREE.MeshBasicMaterial({ color: petalColors[i % petalColors.length], side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+            const p = new THREE.Mesh(leafGeo, pMat);
+            p.position.set((Math.random() - 0.5) * 52, Math.random() * 22 + 1, (Math.random() - 0.5) * 150 - 24);
+            p.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+            p.scale.setScalar(0.8 + Math.random() * 0.7);
+            p.userData = {
+                fallSpeed: 0.014 + Math.random() * 0.024,
+                swaySpeed: 0.6 + Math.random() * 1.1,
+                swayAmp: 0.012 + Math.random() * 0.026,
+                phase: Math.random() * 6.28
+            };
+            scene.add(p);
+            petals.push(p);
+        }
+
+        // POSISI 3D SEMUA 13 ADEGAN (JARAK JAUH & LEGA!)
+        const floatItems = [
+            { el: document.getElementById('float-0'),  pos: new THREE.Vector3( 0.0, 4.9,  42), step: 0 },  // Hero
+            { el: document.getElementById('float-1'),  pos: new THREE.Vector3( 0.0, 4.7,  24), step: 1 },  // Salam
+            { el: document.getElementById('float-2'),  pos: new THREE.Vector3(-0.8, 4.4,  12), step: 2 },  // Pengantin Wanita
+            { el: document.getElementById('float-3'),  pos: new THREE.Vector3( 0.8, 4.4,   0), step: 3 },  // Pengantin Pria
+            { el: document.getElementById('float-4'),  pos: new THREE.Vector3( 0.0, 4.8, -12), step: 4 },  // Ayat
+            { el: document.getElementById('float-5'),  pos: new THREE.Vector3( 0.0, 4.8, -24), step: 5 },  // Save The Date
+            { el: document.getElementById('float-6'),  pos: new THREE.Vector3( 0.0, 4.8, -36), step: 6 },  // Akad Nikah
+            { el: document.getElementById('float-7'),  pos: new THREE.Vector3( 0.0, 4.8, -48), step: 7 },  // Resepsi
+            { el: document.getElementById('float-8'),  pos: new THREE.Vector3( 0.0, 4.8, -59), step: 8 },  // Ramah Tamah
+            { el: document.getElementById('float-9'),  pos: new THREE.Vector3( 0.0, 4.8, -68), step: 9 },  // Lokasi
+            { el: document.getElementById('float-10'), pos: new THREE.Vector3( 0.0, 4.8, -76), step: 10 }, // Tanda Kasih
+            { el: document.getElementById('float-11'), pos: new THREE.Vector3( 0.0, 4.6, -82), step: 11 }, // Buku Tamu
+            { el: document.getElementById('float-12'), pos: new THREE.Vector3( 0.0, 4.9,  42), step: 12 }  // Terima Kasih
+        ];
+
+        // KEYFRAME KAMERA 3D: [camX, camY, camZ, lookX, lookY, lookZ, gateOpen]
+        const camFrames = [
+            [  0.0, 4.4,  52.0,  0.0, 4.3,  18, 0.0], // 0. Hero (Gerbang tampak utuh bagian atas!)
+            [  0.0, 4.3,  34.0,  0.0, 4.1,   2, 5.4], // 1. Gerbang terbuka! Masuk
+            [ -0.4, 4.2,  21.5, -0.6, 4.2,   2, 6.6], // 2. Pengantin Wanita
+            [  0.4, 4.2,   9.5,  0.6, 4.2, -10, 6.6], // 3. Pengantin Pria
+            [  0.0, 4.4,  -2.5,  0.0, 4.5, -24, 6.6], // 4. Ayat
+            [  0.0, 4.4, -14.5,  0.0, 4.5, -36, 6.6], // 5. Save The Date
+            [  0.0, 4.4, -26.5,  0.0, 4.5, -48, 6.6], // 6. Akad Nikah
+            [  0.0, 4.4, -38.5,  0.0, 4.5, -60, 6.6], // 7. Resepsi
+            [  0.0, 4.4, -49.5,  0.0, 4.5, -70, 6.6], // 8. Ramah Tamah
+            [  0.0, 4.5, -58.5,  0.0, 4.5, -80, 6.6], // 9. Lokasi
+            [  0.0, 4.5, -66.5,  0.0, 4.5, -86, 6.6], // 10. Tanda Kasih
+            [  0.0, 4.3, -72.0,  0.0, 4.5, -88, 6.6], // 11. Buku Tamu depan Masjid
+            [  0.0, 4.4,  52.0,  0.0, 4.3,  18, 0.0]  // 12. Kembali keluar gerbang kerajaan
+        ];
+
+        const navBtns = Array.from(document.querySelectorAll('.nav-btn'));
+        const progressBar = document.getElementById('progressBar');
+        const scrollHint = document.getElementById('scrollHint');
+        const totalSteps = camFrames.length - 1;
+
+        let targetProg = 0, currProg = 0;
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const projVec = new THREE.Vector3();
+        const clock = new THREE.Clock();
+
+        window.addEventListener('scroll', () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            targetProg = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+            if (targetProg > 0.015) scrollHint.style.opacity = '0';
+        }, { passive: true });
+
+        function jumpToStep(step) {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            window.scrollTo({ top: (step / totalSteps) * max, behavior: 'smooth' });
+        }
+
+        function updateFloatingItems(exactStep) {
+            const w = window.innerWidth, h = window.innerHeight;
+            floatItems.forEach(item => {
+                const dist = Math.abs(exactStep - item.step);
+                if (dist > 0.62) {
+                    item.el.style.opacity = '0';
+                    item.el.classList.remove('is-visible', 'is-active');
+                    return;
+                }
+                projVec.copy(item.pos).project(camera);
+                const x = (projVec.x * 0.5 + 0.5) * w;
+                const y = (-projVec.y * 0.5 + 0.5) * h;
+                if (projVec.z >= 1) { item.el.style.opacity = '0'; return; }
+
+                const rise = (1 - Math.max(0, 1 - dist * 1.5)) * 34;
+                const scale = Math.max(0.82, Math.min(1.04, 1 - dist * 0.2));
+                const alpha = Math.max(0, 1 - dist * 1.55);
+
+                item.el.style.opacity = alpha.toFixed(3);
+                item.el.style.filter = dist > 0.35 ? `blur(${((dist - 0.35) * 6).toFixed(1)}px)` : 'none';
+                item.el.classList.add('is-visible', 'is-active');
+                item.el.style.transform = `translate3d(${x}px, ${y + rise}px, 0) translate(-50%, -50%) scale(${scale})`;
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            currProg = lerp(currProg, targetProg, 0.06);
+            progressBar.style.width = (currProg * 100) + '%';
+
+            const exact = currProg * totalSteps;
+            const idx = Math.min(Math.floor(exact), totalSteps - 1);
+            const f = exact - idx;
+            const k1 = camFrames[idx], k2 = camFrames[idx + 1];
+
+            camera.position.set(lerp(k1[0], k2[0], f), lerp(k1[1], k2[1], f), lerp(k1[2], k2[2], f));
+            camera.lookAt(lerp(k1[3], k2[3], f), lerp(k1[4], k2[4], f), lerp(k1[5], k2[5], f));
+
+            const openAmt = lerp(k1[6], k2[6], f);
+            leftGateGroup.position.x = -0.05 - openAmt;
+            rightGateGroup.position.x = 0.05 + openAmt;
+
+            birds.forEach(b => {
+                const flap = Math.sin(t * 7.5 + b.userData.flapPhase) * 0.65;
+                b.userData.leftWing.rotation.z = flap;
+                b.userData.rightWing.rotation.z = -flap;
+                b.position.x += b.userData.speed;
+                b.position.y = b.userData.baseY + Math.sin(t * 1.5 + b.userData.flapPhase) * 0.45;
+                if (b.position.x > 28) b.position.x = -28;
+            });
+
+            petals.forEach(p => {
+                p.position.y -= p.userData.fallSpeed;
+                p.position.x += Math.sin(t * p.userData.swaySpeed + p.userData.phase) * p.userData.swayAmp;
+                p.rotation.x += 0.015;
+                p.rotation.z += 0.022;
+                if (p.position.y < 0.2) p.position.y = 22;
+            });
+
+            lanterns.forEach(l => l.position.y = l.userData.baseY + Math.sin(t * l.userData.speed + l.userData.phase) * 0.4);
+            clouds.forEach((c, i) => c.position.x += Math.sin(t * 0.12 + i) * 0.008);
+
+            updateFloatingItems(exact);
+
+            const activeIdx = Math.round(exact);
+            navBtns.forEach(b => b.classList.remove('active'));
+            if (activeIdx <= 4) navBtns[0].classList.add('active');
+            else if (activeIdx >= 5 && activeIdx <= 8) navBtns[1].classList.add('active');
+            else if (activeIdx === 9) navBtns[2].classList.add('active');
+            else if (activeIdx === 10) navBtns[3].classList.add('active');
+            else if (activeIdx === 11) navBtns[4].classList.add('active');
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        /* =====================================================================
+           3. COUNTDOWN, COPY & GOOGLE SHEETS RSVP
+           ===================================================================== */
+        const targetDate = new Date("October 24, 2027 08:30:00").getTime();
+        setInterval(() => {
+            const diff = targetDate - Date.now();
+            if (diff <= 0) return;
+            document.getElementById('cd-days').innerText = String(Math.floor(diff / 86400000)).padStart(2,'0');
+            document.getElementById('cd-hours').innerText = String(Math.floor((diff % 86400000) / 3600000)).padStart(2,'0');
+            document.getElementById('cd-minutes').innerText = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0');
+            document.getElementById('cd-seconds').innerText = String(Math.floor((diff % 60000) / 1000)).padStart(2,'0');
+        }, 1000);
+
+        function copyRek(id) {
+            const txt = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(txt).then(() => alert("Nomor rekening " + txt + " disalin!"));
+        }
+
+        const GOOGLE_SCRIPT_URL = ""; // Tempel URL Web App (/exec) di sini
+        function getTimeID() {
+            const d = new Date();
+            const h = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+            const b = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+            return `${h[d.getDay()]}, ${d.getDate()} ${b[d.getMonth()]} ${d.getFullYear()} • ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} WIB`;
+        }
+
+        let wishes = [{
+            nama: "Keluarga & Sahabat",
+            hadir: "Hadir",
+            ucapan: "Barakallahu lakuma wa baraka 'alaikuma. Selamat menempuh hidup baru!",
+            waktu: "Kamis, 17 Des 2026 • 22:24 WIB"
+        }];
+
+        function renderWishes() {
+            document.getElementById('wishesList').innerHTML = wishes.map(w => {
+                const s = String(w.hadir).toLowerCase();
+                const cls = s.includes('tidak') ? 'b-tidak' : (s.includes('ragu') ? 'b-ragu' : 'b-hadir');
+                return `<div class="wish-float-item">
+                    <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${w.nama}</strong><span class="badge ${cls}">${w.hadir}</span></div>
+                    <p>${w.ucapan}</p>
+                    <small style="color:#455E53;"><i class="far fa-clock"></i> ${w.waktu}</small>
+                </div>`;
+            }).join('');
+        }
+
+        async function submitRsvp(e) {
+            e.preventDefault();
+            const nama = document.getElementById('inputNama').value.trim();
+            const hadir = document.getElementById('inputKehadiran').value;
+            const ucapan = document.getElementById('inputUcapan').value.trim();
+            const waktu = getTimeID();
+            const btn = document.getElementById('btnSubmit');
+            btn.disabled = true; btn.innerText = "Mengirim...";
+            if (GOOGLE_SCRIPT_URL) {
+                const fd = new FormData();
+                fd.append('nama', nama); fd.append('kehadiran', hadir); fd.append('ucapan', ucapan); fd.append('waktu', waktu);
+                try { await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: fd, mode: 'no-cors' }); } catch(err){}
+            }
+            wishes.unshift({ nama, hadir, ucapan, waktu });
+            renderWishes();
+            document.getElementById('inputUcapan').value = '';
+            btn.disabled = false; btn.innerText = "Kirim Ucapan";
+            alert("Terima kasih! Doa dan kehadiran Anda telah tercatat.");
+        }
+
+        renderWishes();
+    </script>
+</body>
+</html>
